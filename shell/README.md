@@ -110,3 +110,76 @@ Both endpoints limit the database query to 10 records and sort by creation time 
 ## Collapsible shell menu
 
 The hamburger button at the left of the shell header opens and closes navigation. Desktop navigation starts open and the content expands when it is closed. On screens up to 760px, navigation starts closed and opens as a drawer with a backdrop. Close it using the close button, backdrop or Escape; selecting an app closes the mobile drawer. Focus stays inside the open mobile menu and returns to the toggle when closed. The drawer uses the active shell theme and respects reduced-motion preferences.
+
+<!-- BEGIN FILE FLOW -->
+## File connections: opening an app and submitting an application
+
+The shell does not contain a loan form or save directly to MongoDB. It loads the selected Angular remote and forwards that remote's HTTP requests. Start at **1** and follow the selected product branch downward.
+
+```mermaid
+flowchart TD
+    A["1. Open Personal Loan or Auto Loan<br/>app.component.ts or loan-widget.component.ts"]
+    B["2. Match route and load remote<br/>app.routes.ts"]
+    C["3. Resolve remoteEntry URL<br/>assets/mf.manifest.json loaded by main.ts"]
+    P["4. Personal Loan remote.routes.ts<br/>loan.component.ts"]
+    Q["4. Auto Loan remote.routes.ts<br/>auto-loan.component.ts"]
+    PS["5. Submit form<br/>bank-api.service.ts"]
+    QS["5. Submit form<br/>auto-loan-api.service.ts"]
+    PH["6. Personal Loan graphql-client.ts<br/>HTTP POST mutation + variables"]
+    QH["6. Auto Loan graphql-client.ts<br/>HTTP POST mutation + variables"]
+    PP["7. shell/proxy.conf.json<br/>Personal Loan API :8080"]
+    QP["7. shell/proxy.conf.json<br/>Auto Loan API :8081"]
+    PB["8. Schema, resolver, service, repository<br/>personalLoan-api"]
+    QB["8. Schema, resolver, service, repository<br/>autoLoan-api"]
+    PD[("9. MongoDB<br/>mang_bank.loan_applications")]
+    QD[("9. MongoDB<br/>finintel_auto_loan.auto_loan_applications")]
+    A --> B --> C
+    C -->|"mfe1"| P
+    C -->|"mfe2"| Q
+    P --> PS --> PH --> PP --> PB --> PD
+    Q --> QS --> QH --> QP --> QB --> QD
+```
+
+The manifest is registered at shell startup by [main.ts](src/main.ts); [app.routes.ts](src/app/app.routes.ts) uses it when the user opens an app. Each remote's [webpack configuration](../personalLoan-UI/webpack.config.js) exposes its `remote.routes.ts` as `./Routes`. The manifest selects the remote URL; it does not forward API requests.
+
+| Shell file | Connection |
+| --- | --- |
+| [app.component.ts](src/app/app.component.ts), [loan-widget.component.ts](src/app/loan-widget.component.ts) | Links navigate to the selected app through Angular Router. |
+| [main.ts](src/main.ts), [mf.manifest.json](src/assets/mf.manifest.json) | Register the remote entry URLs for `mfe1` and `mfe2`. |
+| [app.routes.ts](src/app/app.routes.ts) | Loads the selected remote's `./Routes` using `loadRemoteModule()`. |
+| [proxy.conf.json](proxy.conf.json) | Routes `/api/auto-loans` to 8081 and other `/api` paths to 8080 during development. |
+| [home.component.ts](src/app/home.component.ts) | `refresh()` independently requests both saved-application widgets. |
+| [dashboard-widgets.service.ts](src/app/dashboard-widgets.service.ts) | Builds `recentPersonalLoans` and `recentAutoLoans` GraphQL queries and maps their summaries to widget rows. |
+| [graphql-client.ts](src/app/graphql-client.ts) | Sends widget queries using HttpClient and checks response errors. Submission requests use the selected remote's own helper. |
+
+After a successful submission, the result returns through the selected API, the proxy, and the remote's client to its form. The shell widgets fetch current MongoDB summaries when the workspace opens or Refresh is clicked.
+
+### Shell-to-application submission sequence
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Router as shell app.routes.ts
+    participant Remote as Selected remote routes and form
+    participant Client as Remote API service + graphql-client.ts
+    participant Proxy as shell proxy.conf.json
+    participant API as Selected Spring Boot GraphQL API
+    participant DB as Selected MongoDB collection
+    Note over Router: main.ts has registered mf.manifest.json at startup
+    User->>Router: Open Personal Loan or Auto Loan
+    Router->>Remote: Load remoteEntry and exposed Routes
+    User->>Remote: Enter form values and submit
+    Remote->>Client: apply(form values)
+    Client->>Proxy: HTTP POST mutation + input variables
+    Proxy->>API: Forward to port 8080 or 8081
+    API->>API: Validate schema, input fields and business rules
+    API->>DB: Repository saves application document
+    DB-->>API: Saved record with ID
+    API-->>Proxy: GraphQL JSON data or errors
+    Proxy-->>Client: HTTP response
+    Client-->>Remote: Saved application or error
+    Remote-->>User: Display confirmation or error
+```
+
+Detailed submission flows: [Personal Loan UI](../personalLoan-UI/README.md#file-connections-submitting-a-personal-loan-application), [Personal Loan API](../personalLoan-api/README.md#file-connections-submitting-a-personal-loan-application), [Auto Loan UI](../autoLoan-UI/README.md#file-connections-submitting-an-auto-loan-application), and [Auto Loan API](../autoLoan-api/README.md#file-connections-submitting-an-auto-loan-application). See [all-project diagrams](../docs/data-flow.md) for shared query and response sequences.
+<!-- END FILE FLOW -->

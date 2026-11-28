@@ -151,3 +151,5 @@ The shell dashboard reads GraphQL summaries for up to 10 newest saved applicatio
 ## GraphQL
 
 The shell widgets and both Angular loan apps now use Spring GraphQL queries and mutations backed by the existing MongoDB repositories. See [GraphQL setup, endpoints, examples, and checks](docs/graphql.md).
+
+See the [data flow and sequence diagrams](docs/data-flow.md) for the UI → GraphQL → Spring Boot → MongoDB request and response paths.
