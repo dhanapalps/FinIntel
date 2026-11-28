@@ -1,0 +1,81 @@
+{
+  "cli": {
+    "analytics": false
+  },
+  "version": 1,
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "projects": {
+    "shell": {
+      "sourceRoot": "src",
+      "root": "",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "defaultConfiguration": "production",
+          "configurations": {
+            "production": {
+              "optimization": {
+                "styles": true,
+                "scripts": true,
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "maximumWarning": "2MB",
+                  "maximumError": "3MB",
+                  "type": "initial"
+                }
+              ],
+              "outputHashing": "all",
+              "extractLicenses": false
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "options": {
+            "main": "src/main.ts",
+            "index": "src/index.html",
+            "outputPath": "dist/shell",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "output": "assets",
+                "input": "src/assets"
+              }
+            ],
+            "customWebpackConfig": {
+              "path": "./webpack.config.js"
+            },
+            "styles": [
+              "src/styles.css",
+              "src/theme.css"
+            ],
+            "indexTransform": "./index-transform.cjs",
+            "commonChunk": false
+          }
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "defaultConfiguration": "development",
+          "configurations": {
+            "development": {
+              "buildTarget": "shell:build:development"
+            }
+          },
+          "options": {
+            "port": 4200,
+            "host": "127.0.0.1",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        }
+      },
+      "projectType": "application"
+    }
+  }
+}
