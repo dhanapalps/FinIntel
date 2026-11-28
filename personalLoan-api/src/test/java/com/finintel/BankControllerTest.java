@@ -20,15 +20,23 @@ class BankControllerTest {
     MockMvc mvc;
     @BeforeEach void setup() {
         profiles=mock(ProfileRepository.class); loans=mock(LoanRepository.class);
-        mvc=MockMvcBuilders.standaloneSetup(new BankController(profiles,loans))
+        mvc=MockMvcBuilders.standaloneSetup(new BankController(new BankService(profiles,loans,"primary")))
             .setControllerAdvice(new ApiExceptionHandler()).build();
     }
-    @Test void seedsDashboardOnFirstRead() throws Exception {
-        when(profiles.findById("demo")).thenReturn(Optional.empty());
-        when(profiles.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+    @Test void missingDashboardDoesNotCreateMockData() throws Exception {
+        when(profiles.findById("primary")).thenReturn(Optional.empty());
+        mvc.perform(get("/api/dashboard")).andExpect(status().isNoContent());
+        verify(profiles, never()).save(any());
+    }
+    @Test void readsDashboardFromMongoRepository() throws Exception {
+        when(profiles.findById("primary")).thenReturn(Optional.of(new BankProfile("primary", "Stored Profile",
+            new BigDecimal("321.45"), new BigDecimal("100"), new BigDecimal("20"), new BigDecimal("50"),
+            List.of(), "9876", new BigDecimal("500"))));
         mvc.perform(get("/api/dashboard")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.balance").value(24580.50)).andExpect(jsonPath("$.transactions.length()").value(4));
-        verify(profiles).save(any());
+            .andExpect(jsonPath("$.name").value("Stored Profile"))
+            .andExpect(jsonPath("$.balance").value(321.45))
+            .andExpect(jsonPath("$.accountLastFour").value("9876"));
+        verify(profiles, never()).save(any());
     }
     @Test void savesValidApplication() throws Exception {
         when(loans.save(any())).thenReturn(new LoanApplication("test-id","Alex Demo","alex@example.com",
@@ -48,7 +56,7 @@ class BankControllerTest {
         verifyNoInteractions(loans);
     }
     @Test void returnsServiceUnavailableWhenDatabaseIsDown() throws Exception {
-        when(profiles.findById("demo")).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("offline"));
+        when(profiles.findById("primary")).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("offline"));
         mvc.perform(get("/api/dashboard")).andExpect(status().isServiceUnavailable())
             .andExpect(jsonPath("$.message").value("Database unavailable. Start MongoDB and try again."));
     }

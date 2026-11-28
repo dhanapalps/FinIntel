@@ -1,6 +1,6 @@
 # FinIntel — Banking Portfolio Apps
 
-Independent Personal Loan and Auto Loan applications for FinIntel bank, each with an Angular frontend and a Java / Spring Boot REST API backed by MongoDB.
+Independent Personal Loan and Auto Loan applications for FinIntel bank, each with an Angular frontend and a Java / Spring Boot GraphQL and REST API backed by MongoDB.
 
 ## Projects
 
@@ -42,7 +42,7 @@ The current UI and backend remain separate applications. Add new banking API fea
 ## Personal Loan features
 
 - Responsive dashboard with account balance, income, spending, savings goal and recent transactions.
-- Dashboard seed data is created in MongoDB on the first successful dashboard request.
+- Dashboards read saved MongoDB documents only. No account profile or application data is created automatically. See [MongoDB data setup](docs/mongodb-data.md).
 - Personal loan page with reactive form validation and a live illustrative repayment calculator.
 - Valid applications are saved in MongoDB and return a reference number and `SUBMITTED` status.
 - Loading, connection failure, validation and success states.
@@ -112,7 +112,7 @@ cd personalLoan-UI
 npm run build
 ```
 
-The smoke check verifies health, reads seeded dashboard data, saves one fictional application, and checks that an invalid application is rejected. Each run creates one sample application record. Backend tests cover seeding, saving, amount validation, term validation and database failure responses.
+The smoke check verifies health, reads saved data (including an empty dashboard), and checks that invalid input is rejected. It does not create records unless you pass `-SaveDemoApplication`. Backend tests cover stored profiles, empty states without seeding, saving, field validation and database failure responses.
 
 UI build output: `personalLoan-UI/dist/personalLoan-UI`. API executable jar: `personalLoan-api/build/libs/personalLoan-api-0.0.1-SNAPSHOT.jar`.
 
@@ -140,10 +140,14 @@ Amounts: $1,000–$50,000 with at most two decimal places. Terms: 12, 24, 36, 48
 
 ## Scope
 
-This is an initial local portfolio application. It uses a shared demo profile, fictional account values and an illustrative fixed 10% annual loan rate with no fees. It does not perform financial transactions or credit decisions. Authentication, user-specific authorization, real account integrations and deployment hardening are future work. Use fictional application details. All services bind locally by default.
+This is an initial local portfolio application. It reads the configured MongoDB account profile and saved applications without automatic seed data. Loan estimates use an illustrative fixed 10% annual personal loan rate with no fees. It does not perform financial transactions or credit decisions. Authentication, user-specific authorization, real account integrations and deployment hardening are future work. Use fictional application details. All services bind locally by default.
 
 Stop the UI and API terminals with Ctrl+C. Stop the local `mongod` terminal with Ctrl+C, or use `docker compose stop` for the container. Data persists between restarts.
 
 Version compatibility references: [Angular](https://v21.angular.dev/reference/versions), [Spring Boot](https://docs.spring.io/spring-boot/3.5/system-requirements.html).
 
-The shell dashboard also reads `GET /api/loans/recent` for up to 10 newest Personal Loan application summaries. See the shell README for dashboard widgets and verification.
+The shell dashboard reads GraphQL summaries for up to 10 newest saved applications from each API. REST summary endpoints remain available for compatibility.
+
+## GraphQL
+
+The shell widgets and both Angular loan apps now use Spring GraphQL queries and mutations backed by the existing MongoDB repositories. See [GraphQL setup, endpoints, examples, and checks](docs/graphql.md).

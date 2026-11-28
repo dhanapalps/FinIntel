@@ -1,0 +1,43 @@
+type Query {
+  dashboard: Dashboard
+  recentPersonalLoans: [PersonalLoanSummary!]!
+}
+type Mutation { applyPersonalLoan(input: PersonalLoanInput!): PersonalLoan! }
+type Dashboard {
+  id: ID!
+  name: String!
+  balance: Float!
+  income: Float!
+  spending: Float!
+  savings: Float!
+  accountLastFour: String
+  savingsGoal: Float
+  transactions: [Transaction!]!
+}
+type Transaction { merchant: String!, category: String!, date: String!, amount: Float! }
+type PersonalLoanSummary {
+  id: ID!
+  applicantName: String!
+  amount: Float!
+  termMonths: Int!
+  purpose: String!
+  status: String!
+  createdAt: String!
+}
+type PersonalLoan {
+  id: ID!
+  applicantName: String!
+  email: String!
+  amount: Float!
+  termMonths: Int!
+  purpose: String!
+  status: String!
+  createdAt: String!
+}
+input PersonalLoanInput {
+  applicantName: String!
+  email: String!
+  amount: Float!
+  termMonths: Int!
+  purpose: String!
+}

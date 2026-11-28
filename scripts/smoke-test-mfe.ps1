@@ -14,7 +14,7 @@ foreach($remote in 'mfe1','mfe2'){
     }
 }
 $dashboard=Invoke-RestMethod "$ShellUrl/api/dashboard"
-if($dashboard.name -ne 'Alex Morgan'){throw 'Personal Loan API is not routed correctly.'}
+if($dashboard -and -not $dashboard.id){throw 'Personal Loan API returned an invalid profile.'}
 $auto=Invoke-RestMethod "$ShellUrl/api/auto-loans"
 if($null -eq $auto){throw 'Auto Loan API did not return a collection.'}
 Write-Host 'PASS: shell, both remote entries, CORS, and both API routes.'

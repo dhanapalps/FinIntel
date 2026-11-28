@@ -21,11 +21,11 @@ function financeValidator(control:AbstractControl) {
     @if (form.hasError('financedAmount')) {<p class="field-error" role="alert">Leave at least $1,000 to finance. Reduce the down payment or increase the vehicle price.</p>}
     <label>Repayment period<select formControlName="termMonths">@for (term of terms; track term) {<option [ngValue]="term">{{term}} months</option>}</select></label>
     <div class="form-section-label">YOUR DEMO DETAILS</div>
-    <div class="form-row"><label>Full name<input formControlName="applicantName" autocomplete="name" placeholder="Portfolio Demo" maxlength="80"></label><label>Email address<input type="email" formControlName="email" autocomplete="email" placeholder="demo@example.com" maxlength="120"></label></div>
-    <p class="form-note">Use fictional details. This portfolio demo saves a sample application without a credit check or a real loan.</p>
+    <div class="form-row"><label>Full name<input formControlName="applicantName" autocomplete="name" placeholder="Full name" maxlength="80"></label><label>Email address<input type="email" formControlName="email" autocomplete="email" placeholder="name@example.com" maxlength="120"></label></div>
+    <p class="form-note">Use fictional details. This portfolio demo saves your application in MongoDB without a credit check or a real loan.</p>
     @if (attempted() && form.invalid) {<p class="field-error" role="alert">Complete the vehicle and applicant fields. Vehicle price must be $1,000–$150,000, with a nonnegative down payment and at least $1,000 financed.</p>}
     @if (error()) {<div class="error-panel" role="alert">{{error()}}</div>}
-    @if (result(); as loan) {<div class="success-panel" role="status"><strong>Your demo application is saved.</strong><p>Reference: {{loan.id}}</p><p>{{loan.vehicleMake}} {{loan.vehicleModel}} · {{loan.loanAmount | currency:'USD'}} financed · {{loan.status}}</p><a class="text-link" routerLink="applications">View saved applications</a></div>}
+    @if (result(); as loan) {<div class="success-panel" role="status"><strong>Your application is saved to MongoDB.</strong><p>Reference: {{loan.id}}</p><p>{{loan.vehicleMake}} {{loan.vehicleModel}} · {{loan.loanAmount | currency:'USD'}} financed · {{loan.status}}</p><a class="text-link" routerLink="applications">View saved applications</a></div>}
     <button class="button primary" type="submit" [disabled]="saving() || !!result()">{{saving() ? 'Saving application…' : result() ? 'Application saved' : 'Submit demo application'}}</button>
   </form></section>
   <aside class="estimate-panel"><span class="eyebrow">A CLEARER ROAD AHEAD</span><h2>Your drive.<br>Your numbers.</h2><p>Illustrative monthly payment</p><div class="payment">{{validPlan ? (monthlyPayment | currency:'USD') : '—'}}<small>/ month</small></div>

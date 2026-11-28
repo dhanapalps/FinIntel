@@ -1,0 +1,40 @@
+type Query {
+  autoLoans: [AutoLoan!]!
+  autoLoan(id: ID!): AutoLoan
+  recentAutoLoans: [AutoLoanSummary!]!
+}
+type Mutation { applyAutoLoan(input: AutoLoanInput!): AutoLoan! }
+type AutoLoanSummary {
+  id: ID!
+  applicantName: String!
+  vehicleMake: String!
+  vehicleModel: String!
+  loanAmount: Float!
+  termMonths: Int!
+  status: String!
+  createdAt: String!
+}
+type AutoLoan {
+  id: ID!
+  applicantName: String!
+  email: String!
+  vehicleMake: String!
+  vehicleModel: String!
+  vehicleCondition: String!
+  vehiclePrice: Float!
+  downPayment: Float!
+  loanAmount: Float!
+  termMonths: Int!
+  status: String!
+  createdAt: String!
+}
+input AutoLoanInput {
+  applicantName: String!
+  email: String!
+  vehicleMake: String!
+  vehicleModel: String!
+  vehicleCondition: String!
+  vehiclePrice: Float!
+  downPayment: Float!
+  termMonths: Int!
+}

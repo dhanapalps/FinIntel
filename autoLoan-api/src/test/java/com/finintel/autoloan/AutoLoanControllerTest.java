@@ -19,7 +19,7 @@ class AutoLoanControllerTest {
     MockMvc mvc;
     @BeforeEach void setup() {
         repository=mock(AutoLoanRepository.class);
-        mvc=MockMvcBuilders.standaloneSetup(new AutoLoanController(repository)).setControllerAdvice(new ApiExceptionHandler()).build();
+        mvc=MockMvcBuilders.standaloneSetup(new AutoLoanController(new AutoLoanService(repository))).setControllerAdvice(new ApiExceptionHandler()).build();
     }
     @Test void computesFinancingOnServer() throws Exception {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
